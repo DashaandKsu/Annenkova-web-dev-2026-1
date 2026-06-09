@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% from 'pagination.html' import render_pagination %}
+
+{% block content %}
+  <h1 class="mb-4">Книги</h1>
+
+  {% if books %}
+    <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+      {% for book in books %}
+        <div class="col">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ book.title }} ({{ book.year }})</h5>
+              <p class="card-text mb-1">
+                <strong>Жанр:</strong>
+                {% if book.genres %}
+                  {% for genre in book.genres %}{{ genre.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                {% else %}
+                  не указан
+                {% endif %}
+              </p>
+              <p class="card-text mb-1"><strong>Автор:</strong> {{ book.author }}</p>
+              <p class="card-text mb-0">
+                <strong>Оценка:</strong> {{ '%.1f' | format(book.rating) }} ★
+                <span class="text-muted">({{ book.reviews_count }} рецензий)</span>
+              </p>
+            </div>
+            <div class="card-footer d-flex gap-2">
+              <a href="{{ url_for('books.show', book_id=book.id) }}" class="btn btn-outline-primary btn-sm">Просмотр</a>
+              {% if current_user.is_authenticated and (current_user.is_admin or current_user.is_moderator) %}
+                <a href="{{ url_for('books.edit', book_id=book.id) }}" class="btn btn-outline-secondary btn-sm">Редактировать</a>
+              {% endif %}
+              {% if current_user.is_authenticated and current_user.is_admin %}
+                <button type="button" class="btn btn-outline-danger btn-sm js-delete-book-btn"
+                        data-book-id="{{ book.id }}" data-book-title="{{ book.title }}">
+                  Удалить
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {{ render_pagination(pagination, 'books.index') }}
+  {% else %}
+    <p class="text-muted">Книги пока не добавлены.</p>
+  {% endif %}
+
+  {% if current_user.is_authenticated and current_user.is_admin %}
+    <div class="text-center mt-3">
+      <a href="{{ url_for('books.new') }}" class="btn btn-primary">Добавить книгу</a>
+    </div>
+  {% endif %}
+
+  <!-- Модальное окно удаления книги -->
+  <div class="modal fade" id="deleteBookModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form method="POST" id="deleteBookForm">
+          <div class="modal-header">
+            <h5 class="modal-title">Удаление книги</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            Вы уверены, что хотите удалить книгу «<span id="deleteBookTitle"></span>»?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+            <button type="submit" class="btn btn-danger">Да</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

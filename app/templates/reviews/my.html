@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'pagination.html' import render_pagination %}
+
+{% block content %}
+  <h1 class="mb-4">Мои рецензии</h1>
+
+  {% if reviews %}
+    {% for review in reviews %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h5 class="card-title mb-1">
+                <a href="{{ url_for('books.show', book_id=review.book.id) }}">{{ review.book.title }}</a>
+              </h5>
+              <small class="text-muted">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+              <span class="badge bg-secondary ms-2">{{ review.status.name }}</span>
+            </div>
+            <span class="badge bg-warning text-dark">★ {{ review.rating }}</span>
+          </div>
+          <div class="card-text">{{ review.text | markdown }}</div>
+        </div>
+      </div>
+    {% endfor %}
+
+    {{ render_pagination(pagination, 'reviews.my') }}
+  {% else %}
+    <p class="text-muted">Вы пока не оставляли рецензий.</p>
+  {% endif %}
+{% endblock %}

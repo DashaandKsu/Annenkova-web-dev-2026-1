@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'books/_form.html' import book_form %}
+
+{% block content %}
+  <h1 class="mb-4">Добавление книги</h1>
+  {{ book_form(book, genres, checked_genre_ids, url_for('books.create'), true) }}
+{% endblock %}
+
+{% block scripts %}
+  <link rel="stylesheet" href="https://unpkg.com/easymde/dist/easymde.min.css">
+  <script src="https://unpkg.com/easymde/dist/easymde.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var descriptionField = document.getElementById('description');
+      if (descriptionField) {
+        new EasyMDE({ element: descriptionField });
+      }
+    });
+  </script>
+{% endblock %}

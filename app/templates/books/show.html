@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-md-4 mb-4">
+      {% if book.cover %}
+        <img src="{{ book.cover.url }}" alt="Обложка книги «{{ book.title }}»" class="img-fluid rounded shadow-sm">
+      {% else %}
+        <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center" style="height: 320px;">
+          <span class="text-muted">Без обложки</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-md-8">
+      <h1>{{ book.title }}</h1>
+      <p class="mb-1"><strong>Автор:</strong> {{ book.author }}</p>
+      <p class="mb-1"><strong>Год издания:</strong> {{ book.year }}</p>
+      <p class="mb-1"><strong>Издательство:</strong> {{ book.publisher }}</p>
+      <p class="mb-1"><strong>Объём:</strong> {{ book.pages }} стр.</p>
+      <p class="mb-1">
+        <strong>Жанр:</strong>
+        {% if book.genres %}
+          {% for genre in book.genres %}{{ genre.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+        {% else %}
+          не указан
+        {% endif %}
+      </p>
+      <p class="mb-3">
+        <strong>Оценка:</strong> {{ '%.1f' | format(book.rating) }} ★
+        <span class="text-muted">({{ book.reviews_count }} рецензий)</span>
+      </p>
+
+      <h5>Описание</h5>
+      <div class="book-description">
+        {{ book.description | markdown }}
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4">
+
+  <h2 class="mb-3">Рецензии</h2>
+
+  {% if book.approved_reviews %}
+    {% for review in book.approved_reviews | sort(attribute='created_at', reverse=true) %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h5 class="card-title mb-1">{{ review.user.full_name }}</h5>
+              <small class="text-muted">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+            </div>
+            <span class="badge bg-warning text-dark">★ {{ review.rating }}</span>
+          </div>
+          <div class="card-text">{{ review.text | markdown }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted">Пока нет рецензий к этой книге.</p>
+  {% endif %}
+
+  {% if current_user.is_authenticated %}
+    {% if user_review %}
+      <h4 class="mt-4 mb-3">Ваша рецензия</h4>
+      <div class="card mb-3 bg-light">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <small class="text-muted">{{ user_review.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+              <span class="badge bg-secondary ms-2">{{ user_review.status.name }}</span>
+            </div>
+            <span class="badge bg-warning text-dark">★ {{ user_review.rating }}</span>
+          </div>
+          <div class="card-text">{{ user_review.text | markdown }}</div>
+        </div>
+      </div>
+    {% else %}
+      <a href="{{ url_for('books.new_review', book_id=book.id) }}" class="btn btn-primary mt-2">Написать рецензию</a>
+    {% endif %}
+  {% else %}
+    <p class="text-muted">Чтобы оставить рецензию, <a href="{{ url_for('auth.login') }}">войдите в систему</a>.</p>
+  {% endif %}
+{% endblock %}
